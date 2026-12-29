@@ -20,30 +20,31 @@
 
         /* ── Caja info venta ── */
         .venta-info-box {
-            background: linear-gradient(135deg, #f0f4ff 0%, #e7ecf8 100%);
-            border-left: 4px solid #0d6efd;
+            background: linear-gradient(135deg, var(--color-superficie-alt) 0%, var(--color-fondo-app) 100%);
+            border-left: 4px solid var(--color-acento);
             border-radius: 8px; padding: 1rem;
         }
 
         /* ── Cards de tipo ── */
         .tipo-card {
-            cursor: pointer; border: 2px solid #dee2e6;
+            cursor: pointer; border: 2px solid var(--color-borde-suave);
             border-radius: 12px; padding: 1rem;
             transition: all .2s ease; text-align: center;
             display: block; width: 100%;
+            background: var(--color-superficie);
         }
-        .tipo-card:hover { border-color: #0d6efd; background: #f0f4ff; }
-        .tipo-card.selected { border-color: #0d6efd; background: #e7f0ff; }
+        .tipo-card:hover { border-color: var(--color-3); background: var(--color-superficie-alt); }
+        .tipo-card.selected { border-color: var(--color-3); background: rgba(74, 144, 194, 0.16); }
         .tipo-card input[type=radio] { display: none; }
 
         /* ── Historial ── */
         .historial-scroll { max-height: 520px; overflow-y: auto; }
-        .historial-item { border-bottom: 1px solid #f0f0f0; padding: .75rem 1rem; }
+        .historial-item { border-bottom: 1px solid var(--color-borde-suave); padding: .75rem 1rem; }
         .historial-item:last-child { border-bottom: none; }
 
         /* ── Contador caracteres ── */
-        .char-ok   { color: #198754; font-size: .75rem; }
-        .char-warn { color: #dc3545; font-size: .75rem; }
+        .char-ok   { color: var(--color-5); font-size: .75rem; font-weight: 600; }
+        .char-warn { color: var(--color-1); font-size: .75rem; }
 
         /* ── Responsive ajustes ── */
         @media (max-width: 767.98px) {
@@ -82,6 +83,11 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a th:href="@{/cajas}" class="nav-link text-white-50">
+                        <i class="fas fa-cash-register me-2"></i> Caja / Turnos
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a th:href="@{/reportes}" class="nav-link text-white-50">
                         <i class="fas fa-chart-line me-2"></i> Reportes
                     </a>
@@ -112,11 +118,6 @@
         </div>
     </aside>
 
-    <!-- BOTÓN VOLVER MÓVIL -->
-    <button class="btn-volver" onclick="history.back()" aria-label="Volver">
-        <i class="fas fa-arrow-left"></i>
-    </button>
-
     <!-- ╔══════════════════════════════════════════════╗ -->
     <!-- ║          CONTENIDO PRINCIPAL                ║ -->
     <!-- ╚══════════════════════════════════════════════╝ -->
@@ -126,7 +127,7 @@
             <!-- Cabecera -->
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                 <h1 class="h4 mb-0 fw-bold">
-                    <i class="fas fa-exchange-alt me-2 text-danger"></i>Devoluciones
+                    <i class="fas fa-exchange-alt me-2 text-primary"></i>Devoluciones
                 </h1>
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb mb-0 small">
@@ -137,8 +138,9 @@
             </div>
 
             <!-- Alerta ADMIN -->
-            <div class="alert alert-warning d-flex align-items-start gap-2 py-2 mb-3" role="alert">
-                <i class="fas fa-shield-alt mt-1 text-warning"></i>
+            <div class="alert d-flex align-items-start gap-2 py-2 mb-3" role="alert"
+                 style="background-color: rgba(74, 144, 194, 0.14); border: 1px solid var(--color-3); color: var(--color-1);">
+                <i class="fas fa-shield-alt mt-1 text-primary"></i>
                 <span class="small"><strong>Módulo exclusivo de Administrador.</strong>
                     Las devoluciones cancelan la venta original y la excluyen de los reportes de ingresos.</span>
             </div>
@@ -189,7 +191,7 @@
                                         </div>
                                         <span class="badge bg-success" id="info-estado">ACTIVA</span>
                                     </div>
-                                    <div class="row row-cols-3 g-2 mt-0">
+                                    <div class="row row-cols-2 row-cols-sm-4 g-2 mt-0">
                                         <div class="col">
                                             <div class="text-muted small">Fecha</div>
                                             <div class="fw-semibold small" id="info-fecha">—</div>
@@ -197,6 +199,10 @@
                                         <div class="col">
                                             <div class="text-muted small">Tipo servicio</div>
                                             <div class="fw-semibold small" id="info-tipo">—</div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="text-muted small">Método pago</div>
+                                            <div class="fw-semibold small"><span class="badge bg-info" id="info-metodo-pago">EFECTIVO</span></div>
                                         </div>
                                         <div class="col">
                                             <div class="text-muted small">Total original</div>
@@ -224,7 +230,7 @@
                                 <div class="col-6">
                                     <label class="tipo-card" id="card-total" onclick="seleccionarTipo('total')">
                                         <input type="radio" name="tipoDevolucion" value="total">
-                                        <i class="fas fa-undo-alt fa-2x text-danger mb-2 d-block"></i>
+                                        <i class="fas fa-undo-alt fa-2x text-primary mb-2 d-block"></i>
                                         <div class="fw-bold">Total</div>
                                         <small class="text-muted">Monto completo</small>
                                     </label>
@@ -232,7 +238,7 @@
                                 <div class="col-6">
                                     <label class="tipo-card" id="card-parcial" onclick="seleccionarTipo('parcial')">
                                         <input type="radio" name="tipoDevolucion" value="parcial">
-                                        <i class="fas fa-exchange-alt fa-2x text-warning mb-2 d-block"></i>
+                                        <i class="fas fa-exchange-alt fa-2x mb-2 d-block" style="color: var(--color-terciario);"></i>
                                         <div class="fw-bold">Parcial</div>
                                         <small class="text-muted">Solo una parte</small>
                                     </label>
@@ -272,7 +278,7 @@
                                 </div>
 
                                 <div class="d-grid mt-3">
-                                    <button type="button" class="btn btn-danger btn-lg fw-bold"
+                                    <button type="button" class="btn btn-success btn-lg fw-bold"
                                             id="btn-registrar" onclick="confirmarDevolucion()">
                                         <i class="fas fa-exchange-alt me-2"></i>Registrar Devolución
                                     </button>
@@ -303,7 +309,7 @@
                             <div th:each="dev : ${devoluciones}" class="historial-item">
                                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
                                     <div>
-                                        <span class="badge bg-danger me-1"
+                                        <span class="badge bg-primary me-1"
                                               th:text="'#' + ${dev.idDevolucion}">#1</span>
                                         <span class="fw-semibold small"
                                               th:text="'Folio: ' + (${dev.folioVentaReferencia} ?: '—')">Folio: —</span>
@@ -374,6 +380,7 @@
                     document.getElementById('info-folio').textContent  = data.folio;
                     document.getElementById('info-fecha').textContent  = data.fecha  || '—';
                     document.getElementById('info-tipo').textContent   = data.tipoServicio || '—';
+                    document.getElementById('info-metodo-pago').textContent = data.metodoPago || 'EFECTIVO';
                     document.getElementById('info-total').textContent  = '$' + parseFloat(data.total).toFixed(2);
                     document.getElementById('info-estado').textContent = data.estado;
                     document.getElementById('limite-monto').textContent = 'máx. $' + parseFloat(data.total).toFixed(2);
@@ -444,8 +451,8 @@
                        La venta quedará <strong>CANCELADA</strong> y no contará en reportes.</p>`,
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor:  '#6c757d',
+                confirmButtonColor: '#25A56A',
+                cancelButtonColor:  '#202B46',
                 confirmButtonText:  'Sí, registrar',
                 cancelButtonText:   'No, cancelar'
             });

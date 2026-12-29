@@ -1,13 +1,15 @@
 /* ================================================= */
-/* --- CONTENEDOR GENERAL --- */
+/* PRODUCTOS - PALETA GLOBAL PIZZA.NET               */
 /* ================================================= */
+
 .productos-page {
     width: auto;
-    margin: 30px 30px 30px 280px;
+    margin: 0;
     padding: 20px;
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    background: var(--color-superficie);
+    border-radius: 14px;
+    border: 1px solid var(--color-borde-suave);
+    box-shadow: 0 4px 16px var(--sombra);
     font-family: "Segoe UI", sans-serif;
 }
 
@@ -34,17 +36,17 @@
 /* --- TARJETAS / FORMULARIO --- */
 /* ================================================= */
 .card {
-    background: #f8f9fa;
-    padding: 25px;
-    border-radius: 10px;
-    border: 1px solid #e9ecef;
+    background: var(--color-superficie);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--color-borde-suave);
 }
 
 .form-card h2 {
     font-size: 20px;
-    color: #28a745;
+    color: var(--color-principal);
     margin: 0 0 20px 0;
-    border-bottom: 2px solid #121314;
+    border-bottom: 2px solid var(--color-acento);
     padding-bottom: 10px;
 }
 
@@ -56,7 +58,7 @@
     display: block;
     font-weight: 600;
     margin-bottom: 5px;
-    color: #555;
+    color: var(--color-principal-oscuro);
     font-size: 14px;
 }
 
@@ -65,7 +67,7 @@
 .form-control {
     width: 100%;
     padding: 10px;
-    border: 1px solid #ced4da;
+    border: 1px solid var(--color-borde-suave);
     border-radius: 6px;
     box-sizing: border-box;
     font-size: 14px;
@@ -73,9 +75,9 @@
 
 .form-group input:focus,
 .form-group select:focus {
-    border-color: #007bff;
+    border-color: var(--color-3);
     outline: none;
-    box-shadow: 0 0 0 0.1rem rgba(0, 123, 255, 0.25);
+    box-shadow: 0 0 0 0.15rem rgba(74, 144, 194, 0.24);
 }
 
 .form-group input[type="checkbox"] {
@@ -88,19 +90,20 @@
 /* --- BOTONES --- */
 /* ================================================= */
 .btn-guardar {
-    background:#28a745;
+    background: var(--color-principal);
     padding: 10px 16px;
     border-radius: 6px;
-    color: white;
+    color: var(--color-texto-claro);
     font-weight: bold;
     border: none;
     cursor: pointer;
     width: 100%;
     margin-top: 20px;
+    transition: background-color 0.2s ease;
 }
 
 .btn-guardar:hover {
-    background: #1e7d34;
+    background: var(--color-acento);
 }
 
 /* ================================================= */
@@ -117,7 +120,7 @@
 
 .header h1 {
     font-size: 26px;
-    color: #333;
+    color: var(--color-principal-oscuro);
     margin: 0;
 }
 
@@ -138,12 +141,13 @@
 .productos-table th,
 .productos-table td {
     padding: 12px 10px;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid var(--color-borde-suave);
     vertical-align: middle;
 }
 
 .productos-table thead {
-    background: #f3f3f3;
+    background: var(--color-principal-oscuro);
+    color: var(--color-texto-claro);
 }
 
 .productos-table img {
@@ -151,7 +155,7 @@
     height: 55px;
     object-fit: cover;
     border-radius: 6px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--color-borde-suave);
 }
 
 .acciones {
@@ -163,73 +167,80 @@
     display: inline-block;
     padding: 6px 12px;
     border-radius: 6px;
-    color: white;
+    color: var(--color-texto-claro);
     font-size: 14px;
     text-decoration: none;
 }
 
 .btn-editar {
-    background: #0d6efd;
+    background: var(--color-principal);
     margin-right: 8px;
 }
 
+.btn-editar:hover {
+    background: var(--color-acento);
+}
+
 .btn-eliminar {
-    background: #dc3545;
+    background: var(--color-principal-oscuro);
 }
 
 /* ================================================= */
-/* --- FILTROS (UNIFICADOS, SIN DUPLICADOS) --- */
+/* --- FILTROS --- */
 /* ================================================= */
+.filtros-card {
+    margin-bottom: 15px;
+}
+
 .filtros {
     display: flex;
-    gap: 8px;
-    align-items: center;
-    padding: 8px 10px;
-    background: #ffffff;
+    gap: 14px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    background: var(--color-superficie-alt);
+    border: 1px solid var(--color-borde-suave);
     border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    margin-bottom: 12px;
-    max-width: 520px;     /* controla el ancho */
-    margin: 8px 0 12px 0; /* lo pega al título */
+    margin-bottom: 16px;
 }
 
+.filtro-grupo {
+    display: flex;
+    flex-direction: column;
+}
 
-.filtros label {
-    font-size: 12px;
+.filtro-grupo label {
+    font-size: 13px;
     font-weight: 600;
-
+    color: var(--color-principal-oscuro);
+    margin-bottom: 4px;
 }
 
-.filtros select {
-    padding: 6px 8px;     /*  altura del select */
-    min-width: 140px;     /* ancho del select */
+.filtro-grupo select {
+    padding: 8px;
+    min-width: 160px;
+    border-color: var(--color-borde-suave);
 }
-
 
 .btn-filtrar {
-    padding:  8px 12px;/* quí se controla su tamaño */
+    padding: 8px 14px;
     font-size: 13px;
     border-radius: 6px;
-    background-color: #ff7a00;
-    color: white;
+    background-color: var(--color-principal);
+    color: var(--color-texto-claro);
     font-weight: bold;
     border: none;
     cursor: pointer;
 }
 
-@media (max-width: 768px) {
-    .filtros {
-        max-width: 100%;
-    }
+.btn-filtrar:hover {
+    background-color: var(--color-acento);
 }
 
 /* ================================================= */
-/*  RESPONSIVE
+/* --- RESPONSIVE --- */
 /* ================================================= */
-
-/* Tablets y móviles */
 @media (max-width: 1024px) {
-
     .productos-layout {
         flex-direction: column;
     }
@@ -241,25 +252,34 @@
     }
 }
 
-/* MÓVILES – FIX PRINCIPAL */
 @media (max-width: 768px) {
+    .productos-page {
+        margin: 10px auto;
+        width: 100%;
+        padding: 14px;
+    }
+
+    .main-content-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    body {
+        overflow-x: hidden;
+    }
 
     .filtros {
         flex-direction: column;
-        max-width: 320px;   /*  ancho controlado */
-        margin: 8px 0;   /* centrado */
+        align-items: stretch;
     }
 
-    .filtros select,
+    .filtro-grupo select,
     .btn-filtrar {
         width: 100%;
     }
 }
 
-
-/* Celulares pequeños */
 @media (max-width: 480px) {
-
     .header h1 {
         font-size: 20px;
         text-align: center;
@@ -277,144 +297,49 @@
         padding: 6px 8px;
     }
 }
-/* ================================================= */
-/* FILTROS – CARD SEPARADA (FIX RESPONSIVE) */
-/* ================================================= */
 
-.filtros-card {
-    margin-bottom: 15px;
-}
-
-.filtros {
-    display: flex;
-    gap: 12px;
-    align-items: flex-end;
-    flex-wrap: wrap;
-}
-
-.filtro-grupo {
-    display: flex;
-    flex-direction: column;
-}
-
-.filtro-grupo label {
-    font-size: 12px;
-    font-weight: 600;
-    margin-bottom: 4px;
-}
-
-.filtro-grupo select {
-    min-width: 160px;
-    padding: 8px;
-}
-
-/* ================================================= */
-/* RESPONSIVE – MISMO COMPORTAMIENTO QUE EMPLEADOS */
-/* ================================================= */
-
-@media (max-width: 768px) {
-
-    .filtros {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .filtro-grupo select,
-    .btn-filtrar {
-        width: 100%;
-    }
-}
-/* ================================ */
-/* FIX DESPLAZAMIENTO LATERAL MÓVIL */
-/* ================================ */
-@media (max-width: 768px) {
-
-    .productos-page {
-        margin: 20px auto;
-        width: 95%;
-    }
-
-    .main-content-wrapper {
-        margin-left: 0 !important;
-        width: 100% !important;
-    }
-
-    body {
-        overflow-x: hidden;
-    }
-}
-/* ================================ */
-/* FILTROS LIMPIOS (SIN CARD) */
-/* ================================ */
-.filtros {
-    display: flex;
-    gap: 14px;
-    align-items: flex-end;
-    margin-bottom: 16px;
-}
-
-.filtro-grupo {
-    display: flex;
-    flex-direction: column;
-}
-
-.filtro-grupo label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #555;
-    margin-bottom: 4px;
-}
-
-.filtro-grupo select {
-    padding: 8px;
-    min-width: 160px;
-}
-
-/* MÓVIL */
-@media (max-width: 768px) {
-    .filtros {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .filtro-grupo select,
-    .btn-filtrar {
-        width: 100%;
-    }
-}
-
-/* ================================================= */
-/* MEJORAS PARA INTEGRACIÓN CON BOOTSTRAP */
-/* ================================================= */
-
-/* Ajustes para los badges */
+/* Ajustes para badges y hover */
 .badge.bg-info {
-    background-color: #e3f2fd !important;
-    color: #0d6efd;
+    background-color: rgba(74, 144, 194, 0.18) !important;
+    color: var(--color-1);
 }
 
-/* Hover en filas de tabla */
 .table-hover tbody tr:hover {
-    background-color: rgba(0,0,0,0.02);
+    background-color: var(--color-superficie-alt);
 }
 
-/* Botones de acción */
-.btn-outline-primary, .btn-outline-danger {
+.btn-outline-primary,
+.btn-outline-danger {
     border-width: 1px;
 }
 
-.btn-outline-primary:hover, .btn-outline-danger:hover {
+.btn-outline-primary:hover,
+.btn-outline-danger:hover {
     transform: translateY(-1px);
 }
 
-/* SweetAlert2 toast */
 .swal2-toast {
     padding: 12px 20px !important;
 }
 
-/* Animación para alertas flotantes (tus alertas originales) */
 .alerta-flotante {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 14px 22px;
+    border-radius: 10px;
+    color: var(--color-texto-claro);
+    z-index: 9999;
     animation: slideInRight 0.3s ease-out;
+}
+
+.alerta-flotante.success {
+    background: var(--color-5);
+}
+
+.alerta-flotante.error {
+    background: linear-gradient(135deg, var(--color-principal-oscuro) 0%, var(--color-secundario-oscuro) 100%);
+    border-left: 4px solid #dc3545;
 }
 
 @keyframes slideInRight {

@@ -11,6 +11,9 @@ import com.Proyecto.Web.Repository.ProductoRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.Proyecto.Web.Model.Caja;
 
 import com.Proyecto.Web.DTO.HistorialVentaDTO;
 import com.Proyecto.Web.DTO.ReporteDTO;
@@ -42,6 +45,9 @@ public class VentaService {
 
     @Autowired
     private ImpresionService impresionService;
+
+    @Autowired
+    private CajaService cajaService;
 
     public VentaService(VentaRepository ventaRepository, DetalleVentaRepository detalleVentaRepository) {
         this.ventaRepository = ventaRepository;
@@ -214,7 +220,11 @@ public class VentaService {
         return dto;
     }
 
+    @Transactional
     public Venta procesarVentaCompleta(VentaRequestDTO request) {
+        // 0. Validar obligatoriamente que exista una caja ABIERTA antes de registrar cualquier venta
+        Caja cajaAbierta = cajaService.obtenerCajaAbiertaObligatoria();
+
         // 1. Manejar el Cliente
         int idCliente = 0;
         if (request.getTelefono() != null && !request.getTelefono().trim().isEmpty()) {
@@ -260,10 +270,23 @@ public class VentaService {
             System.err.println("Error obteniendo usuario en sesión: " + e.getMessage());
         }
         
-        venta.setId_usuario(idUsuario); 
+        venta.setId_usuario(idUsuario);
+        venta.setIdCaja(cajaAbierta.getIdCaja());
         venta.setFecha(LocalDateTime.now());
         venta.setTotal(request.getTotal());
         venta.setEstado(Venta.estado.ACTIVA);
+
+        // Asignar método de pago (por defecto EFECTIVO)
+        Venta.metodo_pago metodoPago = Venta.metodo_pago.EFECTIVO;
+        if (request.getMetodoPago() != null && !request.getMetodoPago().trim().isEmpty()) {
+            switch (request.getMetodoPago().trim().toUpperCase()) {
+                case "TARJETA" -> metodoPago = Venta.metodo_pago.TARJETA;
+                case "TRANSFERENCIA" -> metodoPago = Venta.metodo_pago.TRANSFERENCIA;
+                case "EFECTIVO" -> metodoPago = Venta.metodo_pago.EFECTIVO;
+                default -> throw new IllegalArgumentException("Método de pago no válido: " + request.getMetodoPago());
+            }
+        }
+        venta.setMetodoPago(metodoPago);
 
         // Generar folio secuencial A0001, A0002...
         String folio = generarSiguienteFolio();

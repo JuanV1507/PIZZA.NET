@@ -41,6 +41,12 @@ public class Venta {
         CANCELADA
     }
 
+    public enum metodo_pago {
+        EFECTIVO,
+        TARJETA,
+        TRANSFERENCIA
+    }
+
     // CAMPOS EN BD (USAMOS COLUMN NAME PARA EVITAR DUPLICADOS)
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_servicio")
@@ -49,6 +55,13 @@ public class Venta {
     @Enumerated(EnumType.STRING)
     @Column(name = "estado")
     private estado estado;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "metodo_pago", length = 20)
+    private metodo_pago metodoPago;
+
+    @Column(name = "id_caja")
+    private Long idCaja;
 
     @Column(name = "fecha", updatable = false)
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -118,5 +131,21 @@ public class Venta {
 
     public void setTotal(double total) {
         this.total = total;
+    }
+
+    public metodo_pago getMetodoPago() {
+        return metodoPago;
+    }
+
+    public void setMetodoPago(metodo_pago metodoPago) {
+        this.metodoPago = metodoPago;
+    }
+
+    public Long getIdCaja() {
+        return idCaja;
+    }
+
+    public void setIdCaja(Long idCaja) {
+        this.idCaja = idCaja;
     }
 }

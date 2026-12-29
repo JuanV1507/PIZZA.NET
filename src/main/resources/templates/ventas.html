@@ -52,6 +52,11 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a th:href="@{/cajas}" class="nav-link text-white-50 hover-bg-secondary">
+                        <i class="fas fa-cash-register me-3"></i> Caja / Turnos
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a th:href="@{/reportes}" class="nav-link text-white-50 hover-bg-secondary">
                         <i class="fas fa-chart-line me-3"></i> Reportes
                     </a>
@@ -74,20 +79,14 @@
             </ul>
         </nav>
         <div class="extra-links position-absolute bottom-0 w-100 p-4 border-top border-secondary">
-            <a href="#" class="d-block text-white-50 text-decoration-none mb-3">
-                <i class="fas fa-lock me-2"></i>Cerrar Ventas
+            <a th:href="@{/cajas}" class="d-block text-white-50 text-decoration-none mb-3">
+                <i class="fas fa-lock me-2"></i>Cerrar Ventas / Caja
             </a>
             <a href="#" class="d-block text-white-50 text-decoration-none">
                 <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
             </a>
         </div>
     </aside>
-
-    <!-- Botón REGRESAR (móvil) -->
-    <button type="button" class="btn-volver btn btn-light rounded-circle shadow-sm position-fixed"
-        onclick="history.back()">
-        <i class="fas fa-arrow-left"></i>
-    </button>
 
     <main class="main-content-wrapper p-4 main-content">
         <div class="container-fluid px-0">
@@ -102,6 +101,35 @@
                         <li class="breadcrumb-item active" aria-current="page">Ventas</li>
                     </ol>
                 </nav>
+            </div>
+
+            <!-- Estado de Caja del Turno -->
+            <div th:if="${cajaAbierta != null}" class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 py-2 shadow-sm">
+                <div class="small">
+                    <i class="fas fa-cash-register me-2 text-success"></i>
+                    <strong>Caja #<span th:text="${cajaAbierta.idCaja}">1</span> ABIERTA</strong>
+                    <span class="mx-2">|</span>
+                    <i class="fas fa-user me-1"></i><span th:text="${cajaAbierta.responsableApertura}">Responsable</span>
+                    <span class="mx-2">|</span>
+                    Base: <strong th:text="${'$' + #numbers.formatDecimal(cajaAbierta.montoInicial, 1, 'COMMA', 2, 'POINT')}">$0.00</strong>
+                    <span class="mx-2">|</span>
+                    Efectivo esperado: <strong th:text="${'$' + #numbers.formatDecimal(resumenCaja.efectivoEsperado, 1, 'COMMA', 2, 'POINT')}">$0.00</strong>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/cajas}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-exchange-alt me-1"></i>Movimientos / Cerrar Caja
+                    </a>
+                </div>
+            </div>
+
+            <div th:if="${cajaAbierta == null}" class="alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 py-2 shadow-sm">
+                <div class="small">
+                    <i class="fas fa-lock me-2"></i>
+                    <strong>No hay una caja abierta.</strong> Debes abrir una caja antes de registrar ventas.
+                </div>
+                <button type="button" class="btn btn-sm btn-success fw-bold" data-bs-toggle="modal" data-bs-target="#aperturaCajaModal">
+                    <i class="fas fa-lock-open me-1"></i>Abrir Caja
+                </button>
             </div>
 
             <!-- Filtros (igual) -->
@@ -182,15 +210,13 @@
                                                 style="margin-block-end: 8px !important;">
                                                 <button type="button" class="btn-restar"
                                                     th:attr="data-id=${producto.id_producto}"
-                                                    onclick="cambiarCantidad(this, -1)"
-                                                    style="inline-size: 28px; block-size: 28px; border: none; border-radius: 6px; background: #f97316; color: white; font-weight: bold;">−</button>
+                                                    onclick="cambiarCantidad(this, -1)">−</button>
                                                 <input type="number" class="form-control text-center cantidad-input"
                                                     th:id="'cantidad-' + ${producto.id_producto}" value="1" min="1"
                                                     max="99" title="Cantidad">
                                                 <button type="button" class="btn-sumar"
                                                     th:attr="data-id=${producto.id_producto}"
-                                                    onclick="cambiarCantidad(this, 1)"
-                                                    style="inline-size: 28px; block-size: 28px; border: none; border-radius: 6px; background: #f97316; color: white; font-weight: bold;">+</button>
+                                                    onclick="cambiarCantidad(this, 1)">+</button>
                                             </div>
 
                                             <button type="button" class="btn btn-success btn-sm w-100 rounded-2"
@@ -242,7 +268,7 @@
                             <!-- Total -->
                             <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
                                 <span class="fw-bold">Total:</span>
-                                <span class="h5 mb-0 text-danger fw-bold" id="total-carrito">$0.00</span>
+                                <span class="h5 mb-0 text-primary fw-bold" id="total-carrito">$0.00</span>
                             </div>
                         </div>
                     </div>
@@ -315,8 +341,10 @@
                                 </div>
 
                                 <button type="button" class="btn btn-success w-100" id="btn-confirmar"
+                                    th:disabled="${cajaAbierta == null}"
                                     onclick="confirmarVenta()">
-                                    <i class="fas fa-check-circle me-2"></i>Confirmar Orden
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <span th:text="${cajaAbierta != null} ? 'Confirmar Orden' : 'Abre una caja para vender'">Confirmar Orden</span>
                                 </button>
                             </form>
                         </div>
@@ -335,50 +363,83 @@
                     </div>
 
                     <!-- CONTENIDO A IMPRIMIR -->
-                    <div id="imprimible-ticket" class="p-4 pt-3 pb-2"
-                        style="background: white; color: black; font-family: 'Courier New', Courier, monospace; font-size: 0.9rem;">
-                        <div class="text-center mb-3">
-                            <!-- Logo de la Pizzería -->
-                            <img src="/img/LogoU.jpg" alt="Logo Pizzería" style="width: 70px; margin-bottom: 8px;">
-
-                            <h5 class="fw-bold mb-1" style="letter-spacing: 1px;">PIZZERIA UNICORNIO</h5>
-                            <small style="font-size: 0.75rem; color: #555;">
-                                ¡Cada pedido es especial! Gracias por elegirnos.<br>
-                                Tel: 988-912-6258<br>
-                                C.19 x 20 y 22, Col.Centro, Acanceh, Yucatan
-                            </small>
-                        </div>
-
-                        <div class="border-top border-bottom border-secondary border-opacity-25 py-2 mb-2"
-                            style="border-style: dotted !important;">
-                            <div><strong>Folio:</strong> <span id="ticket-folio"></span></div>
-                            <div><strong>Fecha:</strong> <span id="ticket-fecha"></span>, <span id="ticket-hora"></span>
+                    <div id="imprimible-ticket" class="p-3"
+                        style="background: white; color: #111; font-family: 'Courier New', Courier, monospace; font-size: 0.82rem; line-height: 1.35;">
+                        <!-- Encabezado del establecimiento -->
+                        <div class="text-center pb-2 mb-2" style="border-bottom: 1px dashed #666;">
+                            <img src="/img/LogoU.jpg" alt="Logo Pizzería" style="width: 56px; margin-bottom: 6px; border-radius: 6px;">
+                            <div class="fw-bold" style="font-size: 1rem; letter-spacing: 0.5px;">PIZZERIA UNICORNIO</div>
+                            <div style="font-size: 0.72rem; color: #444;">
+                                C.19 x 20 y 22, Col. Centro<br>
+                                Acanceh, Yucatán &middot; Tel: 988-912-6258
                             </div>
-                            <div><strong>Tipo:</strong> <span id="ticket-tipo"></span></div>
-                            <div><strong>Cliente:</strong> <span id="ticket-cliente"></span></div>
-                            <div id="ticket-mesa-container" style="display:none;"><strong>Mesa:</strong> <span
-                                    id="ticket-mesa"></span></div>
-                            <div id="ticket-direccion-container" style="display:none;"><strong>Dir:</strong> <span
-                                    id="ticket-direccion"></span></div>
                         </div>
 
-                        <div class="mb-2">
+                        <!-- Datos de la venta (fecha y hora una sola vez) -->
+                        <div class="pb-2 mb-2" style="border-bottom: 1px dashed #666; font-size: 0.78rem;">
+                            <div class="d-flex justify-content-between"><span><strong>Folio:</strong></span><span id="ticket-folio"></span></div>
+                            <div class="d-flex justify-content-between"><span><strong>Fecha:</strong></span><span><span id="ticket-fecha"></span> <span id="ticket-hora"></span></span></div>
+                            <div class="d-flex justify-content-between" id="ticket-caja-container" th:if="${cajaAbierta != null}"><span><strong>Caja:</strong></span><span th:text="'#' + ${cajaAbierta.idCaja}">#1</span></div>
+                            <div class="d-flex justify-content-between"><span><strong>Servicio:</strong></span><span id="ticket-tipo"></span></div>
+                            <div class="d-flex justify-content-between"><span><strong>Cliente:</strong></span><span id="ticket-cliente" class="text-end ms-2"></span></div>
+                            <div class="d-flex justify-content-between" id="ticket-mesa-container" style="display:none !important;"><span><strong>Mesa:</strong></span><span id="ticket-mesa"></span></div>
+                            <div class="d-flex justify-content-between" id="ticket-direccion-container" style="display:none !important;"><span><strong>Dir:</strong></span><span id="ticket-direccion" class="text-end ms-2"></span></div>
+                        </div>
+
+                        <!-- Productos ordenados -->
+                        <div class="pb-2 mb-2" style="border-bottom: 1px dashed #666;">
+                            <div class="d-flex justify-content-between fw-bold mb-1" style="font-size: 0.72rem; border-bottom: 1px solid #999; padding-bottom: 2px;">
+                                <span>CANT / DESCRIPCIÓN / P.U.</span>
+                                <span>IMPORTE</span>
+                            </div>
                             <ul class="list-unstyled mb-0" id="ticket-productos">
                                 <!-- Llenado por JS -->
                             </ul>
                         </div>
 
-                        <div class="border-top border-secondary border-opacity-25 pt-2 mb-3"
-                            style="border-style: dotted !important; border-bottom: 0;">
-                            <div class="d-flex justify-content-between fw-bold">
+                        <!-- Total destacado y método de pago -->
+                        <div class="py-2 mb-2" style="border-bottom: 2px double #222; border-top: 2px double #222;">
+                            <div class="d-flex justify-content-between align-items-center fw-bold" style="font-size: 1.05rem;">
                                 <span>TOTAL:</span>
                                 <span id="ticket-total">$0.00</span>
                             </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between" style="font-size: 0.78rem;">
+                            <strong>Método de pago:</strong>
+                            <span id="ticket-metodo-pago">EFECTIVO</span>
+                        </div>
+
+                        <div class="text-center mt-3 pt-2" style="border-top: 1px dashed #666; font-size: 0.76rem; color: #333;">
+                            Gracias por su preferencia
                         </div>
                     </div>
                     <!-- FIN CONTENIDO A IMPRIMIR -->
 
                     <div class="modal-body bg-white pt-0">
+                        <!-- Selector de método de pago -->
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-secondary mb-1">
+                                <i class="fas fa-wallet text-primary me-1"></i>Método de pago:
+                            </label>
+                            <div class="btn-group w-100" role="group" aria-label="Método de pago">
+                                <input type="radio" class="btn-check" name="metodo-pago" id="pago-efectivo" value="EFECTIVO" checked onchange="cambiarMetodoPago()">
+                                <label class="btn btn-outline-primary btn-sm" for="pago-efectivo">
+                                    <i class="fas fa-money-bill-wave me-1"></i>Efectivo
+                                </label>
+
+                                <input type="radio" class="btn-check" name="metodo-pago" id="pago-tarjeta" value="TARJETA" onchange="cambiarMetodoPago()">
+                                <label class="btn btn-outline-primary btn-sm" for="pago-tarjeta">
+                                    <i class="fas fa-credit-card me-1"></i>Tarjeta
+                                </label>
+
+                                <input type="radio" class="btn-check" name="metodo-pago" id="pago-transferencia" value="TRANSFERENCIA" onchange="cambiarMetodoPago()">
+                                <label class="btn btn-outline-primary btn-sm" for="pago-transferencia">
+                                    <i class="fas fa-university me-1"></i>Transf.
+                                </label>
+                            </div>
+                        </div>
+
                         <label class="form-label small fw-bold text-secondary mb-1">
                             <i class="fas fa-money-bill-wave text-success me-1"></i>Cantidad con la que paga:
                         </label>
@@ -410,6 +471,65 @@
             </div>
         </div>
 
+        <!-- Modal Apertura de Caja (obligatorio si no hay turno abierto) -->
+        <div class="modal fade" id="aperturaCajaModal" tabindex="-1" aria-hidden="true"
+             data-bs-backdrop="static" data-bs-keyboard="false"
+             th:attr="data-auto-open=${cajaAbierta == null}">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">
+                            <i class="fas fa-cash-register me-2"></i>Apertura de Caja Requerida
+                        </h5>
+                    </div>
+                    <form th:action="@{/cajas/abrir}" method="post">
+                        <input type="hidden" name="returnTo" value="/ventas">
+                        <div class="modal-body p-4">
+                            <div class="alert alert-info small d-flex align-items-start gap-2 mb-3">
+                                <i class="fas fa-info-circle mt-1 text-info"></i>
+                                <span>No existe una caja abierta en este momento. Indica el fondo inicial en efectivo para comenzar el turno y registrar ventas.</span>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">
+                                    <i class="fas fa-user me-1 text-primary"></i>Empleado responsable
+                                </label>
+                                <input type="text" class="form-control bg-light" th:value="${responsableSesion}" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">
+                                    <i class="fas fa-clock me-1 text-primary"></i>Fecha y hora de apertura
+                                </label>
+                                <input type="text" class="form-control bg-light" id="modal-fecha-apertura" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label for="modal-monto-inicial" class="form-label fw-semibold small">
+                                    <i class="fas fa-money-bill-wave me-1 text-success"></i>Monto inicial en efectivo <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text fw-bold">$</span>
+                                    <input type="number" id="modal-monto-inicial" name="montoInicial"
+                                           class="form-control fw-bold" min="0" step="0.01" value="0.00" required>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label for="modal-observaciones" class="form-label fw-semibold small">Observaciones (opcional)</label>
+                                <textarea id="modal-observaciones" name="observaciones" class="form-control" rows="2" maxlength="500"
+                                          placeholder="Ej. Fondo recibido para cambio..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer justify-content-between">
+                            <a th:href="@{/home}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Volver al Inicio
+                            </a>
+                            <button type="submit" class="btn btn-success fw-bold px-4">
+                                <i class="fas fa-lock-open me-2"></i>Abrir Caja
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <!-- Bootstrap JS -->
@@ -436,8 +556,23 @@
             });
 
             // Inicializar carrito desde localStorage si existe
-            cargarCarrito();
-            actualizarContador();
+            if (typeof cargarCarrito === 'function') cargarCarrito();
+            if (typeof actualizarContador === 'function') actualizarContador();
+
+            // Mostrar automáticamente modal de apertura si no hay caja abierta
+            const aperturaModalEl = document.getElementById('aperturaCajaModal');
+            if (aperturaModalEl) {
+                const fechaEl = document.getElementById('modal-fecha-apertura');
+                if (fechaEl) {
+                    const actualizar = () => { fechaEl.value = new Date().toLocaleString('es-MX'); };
+                    actualizar();
+                    setInterval(actualizar, 1000);
+                }
+                if (aperturaModalEl.dataset.autoOpen === 'true') {
+                    const modalApertura = new bootstrap.Modal(aperturaModalEl);
+                    modalApertura.show();
+                }
+            }
         });
 
     </script>

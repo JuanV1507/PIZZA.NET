@@ -1,8 +1,11 @@
 package com.Proyecto.Web.Controller;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,8 +18,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.Proyecto.Web.DTO.VentaRequestDTO;
+import com.Proyecto.Web.Model.Caja;
 import com.Proyecto.Web.Model.Productos;
+import com.Proyecto.Web.Model.Venta;
 import com.Proyecto.Web.Repository.ProductoRepository;
+import com.Proyecto.Web.Service.CajaService;
 import com.Proyecto.Web.Service.ProductoService;
 import com.Proyecto.Web.Service.VentaService;
 
@@ -32,6 +38,9 @@ public class VentaController {
 
     @Autowired
     private VentaService ventaService;
+
+    @Autowired
+    private CajaService cajaService;
 
     public VentaController(ProductoService productoService,
                             ProductoRepository productoRepository,
@@ -66,6 +75,17 @@ public String ventas(
     model.addAttribute("categorias", Productos.Categoria.values());
     model.addAttribute("categoriaSeleccionada", categoria);
     model.addAttribute("activoSeleccionado", activo);
+
+    // Estado de caja del turno actual
+    Optional<Caja> optCaja = cajaService.obtenerCajaAbierta();
+    model.addAttribute("cajaAbierta", optCaja.orElse(null));
+    model.addAttribute("resumenCaja", optCaja.map(cajaService::calcularResumen).orElse(null));
+    model.addAttribute("metodosPago", Venta.metodo_pago.values());
+    try {
+        model.addAttribute("responsableSesion", cajaService.obtenerUsuarioEnSesion().nombreResponsable());
+    } catch (Exception e) {
+        model.addAttribute("responsableSesion", "Usuario");
+    }
     
     try {
         model.addAttribute("siguienteFolio", ventaService.generarSiguienteFolio());
@@ -91,11 +111,20 @@ public ResponseEntity<String> getSiguienteFolio() {
 @ResponseBody
 public ResponseEntity<?> guardarVentaCompleta(@RequestBody VentaRequestDTO request) {
     try {
-        ventaService.procesarVentaCompleta(request);
-        return ResponseEntity.ok().body("{\"mensaje\":\"Venta guardada correctamente\"}");
+        Venta ventaGuardada = ventaService.procesarVentaCompleta(request);
+        return ResponseEntity.ok(Map.of(
+                "mensaje", "Venta guardada correctamente",
+                "folio", ventaGuardada.getFolioVenta() != null ? ventaGuardada.getFolioVenta() : "",
+                "metodoPago", ventaGuardada.getMetodoPago() != null ? ventaGuardada.getMetodoPago().name() : "EFECTIVO",
+                "idCaja", ventaGuardada.getIdCaja() != null ? ventaGuardada.getIdCaja() : 0L
+        ));
+    } catch (IllegalStateException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", e.getMessage()));
+    } catch (IllegalArgumentException e) {
+        return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
     } catch (Exception e) {
         e.printStackTrace();
-        return ResponseEntity.badRequest().body("{\"error\":\"Error al procesar la venta: " + e.getMessage() + "\"}");
+        return ResponseEntity.badRequest().body(Map.of("error", "Error al procesar la venta: " + e.getMessage()));
     }
 }
 

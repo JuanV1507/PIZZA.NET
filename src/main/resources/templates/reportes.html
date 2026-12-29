@@ -53,6 +53,11 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a th:href="@{/cajas}" class="nav-link text-white-50 hover-bg-secondary">
+                        <i class="fas fa-cash-register me-3"></i> Caja / Turnos
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a th:href="@{/reportes}" class="nav-link text-white bg-primary bg-opacity-25">
                         <i class="fas fa-chart-line me-3"></i> Reportes
                     </a>
@@ -76,20 +81,14 @@
         </nav>
 
         <div class="extra-links position-absolute bottom-0 w-100 p-4 border-top border-secondary">
-            <a href="#" class="d-block text-white-50 text-decoration-none mb-3">
-                <i class="fas fa-lock me-2"></i>Cerrar Ventas
+            <a th:href="@{/cajas}" class="d-block text-white-50 text-decoration-none mb-3">
+                <i class="fas fa-lock me-2"></i>Cerrar Ventas / Caja
             </a>
             <a href="#" class="d-block text-white-50 text-decoration-none">
                 <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
             </a>
         </div>
     </aside>
-
-    <!-- Botón REGRESAR (móvil) -->
-    <button type="button" class="btn-volver btn btn-light rounded-circle shadow-sm position-fixed"
-        onclick="history.back()" style="bottom: 20px; right: 20px; z-index: 1000;">
-        <i class="fas fa-arrow-left"></i>
-    </button>
 
     <!-- Contenido principal -->
     <main class="main-content">
@@ -98,7 +97,7 @@
             <div class="page-header">
                 <div class="d-flex justify-content-between align-items-center">
                     <h1 class="h3 mb-0">
-                        <i class="fas fa-chart-line me-2" style="color: #f97316;"></i>Reportes de Ventas
+                        <i class="fas fa-chart-line me-2 report-accent-icon"></i>Reportes de Ventas
                     </h1>
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb mb-0">
@@ -114,8 +113,8 @@
                 <div class="card-body">
                     <div class="row align-items-end">
                         <div class="col-md-6">
-                            <label for="periodo-selector" class="mb-2" style="color: #64748b;">
-                                <i class="fas fa-calendar-alt me-2" style="color: #f97316;"></i>Período de análisis
+                            <label for="periodo-selector" class="mb-2" style="color: var(--color-texto-secundario);">
+                                <i class="fas fa-calendar-alt me-2 report-accent-icon"></i>Período de análisis
                             </label>
                             <select class="period-selector w-100" name="periodo" id="periodo-selector" title="Período de análisis" onchange="this.form.submit()">
                                 <option value="hoy" th:selected="${periodoSeleccionado == 'hoy'}">📅 Hoy</option>
@@ -125,7 +124,7 @@
                             </select>
                         </div>
                         <div class="col-md-6 text-md-end mt-3 mt-md-0 d-flex justify-content-md-end gap-2">
-                            <button type="button" class="btn" style="background: #f97316; color: white;" onclick="enviarEmail('ventas')">
+                            <button type="button" class="btn btn-primary" onclick="enviarEmail('ventas')">
                                 <i class="fas fa-envelope me-2"></i>Enviar Reporte
                             </button>
                             <a th:href="@{/api/reportes/pdf/ventas(periodo=${periodoSeleccionado})}" class="btn btn-outline-secondary">
@@ -160,7 +159,7 @@
                         <div class="col-md-6 col-xl-3">
                             <div class="card report-card h-100">
                                 <div class="card-header">
-                                    <i class="fas fa-chart-simple me-2" style="color: #f97316;"></i>Ventas Totales
+                                    <i class="fas fa-chart-simple me-2 report-accent-icon"></i>Ventas Totales
                                 </div>
                                 <div class="card-body">
                                     <div class="text-center mb-3">
@@ -182,7 +181,7 @@
                         <div class="col-md-6 col-xl-4">
                             <div class="card report-card h-100">
                                 <div class="card-header">
-                                    <i class="fas fa-trophy me-2" style="color: #f97316;"></i>Top Productos Más Vendidos
+                                    <i class="fas fa-trophy me-2 report-accent-icon"></i>Top Productos Más Vendidos
                                 </div>
                                 <div class="card-body p-0">
                                     <div class="list-group list-group-flush">
@@ -206,22 +205,22 @@
                         <div class="col-md-6 col-xl-5">
                             <div class="card report-card h-100">
                                 <div class="card-header">
-                                    <i class="fas fa-truck me-2" style="color: #f97316;"></i>Ventas por Tipo de Orden
+                                    <i class="fas fa-truck me-2 report-accent-icon"></i>Ventas por Tipo de Orden
                                 </div>
                                 <div class="card-body">
                                     <div class="order-type-card" th:each="tipo : ${reporte.ventasPorTipo}">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <div>
-                                                <i class="fas fa-utensils me-2" th:if="${tipo.tipo == 'Comedor'}" style="color: #f97316;"></i>
-                                                <i class="fas fa-motorcycle me-2" th:if="${tipo.tipo == 'Domicilio'}" style="color: #3b82f6;"></i>
-                                                <i class="fas fa-clock me-2" th:if="${tipo.tipo == 'Esperando'}" style="color: #64748b;"></i>
+                                                <i class="fas fa-utensils me-2" th:if="${tipo.tipo == 'Comedor'}" style="color: var(--color-principal);"></i>
+                                                <i class="fas fa-motorcycle me-2" th:if="${tipo.tipo == 'Domicilio'}" style="color: var(--color-acento);"></i>
+                                                <i class="fas fa-clock me-2" th:if="${tipo.tipo == 'Esperando'}" style="color: var(--color-terciario);"></i>
                                                 <strong th:text="${tipo.tipo}">Comedor</strong>
                                             </div>
-                                            <span class="badge" th:classappend="${tipo.tipo == 'Comedor'} ? 'bg-success' : (${tipo.tipo == 'Domicilio'} ? 'bg-primary' : 'bg-secondary')" th:text="${#numbers.formatDecimal(tipo.porcentaje, 1, 'COMMA', 1, 'POINT') + '%'}">51.3%</span>
+                                            <span class="badge" th:classappend="${tipo.tipo == 'Comedor'} ? 'bg-primary' : (${tipo.tipo == 'Domicilio'} ? 'bg-secondary' : 'bg-info')" th:text="${#numbers.formatDecimal(tipo.porcentaje, 1, 'COMMA', 1, 'POINT') + '%'}">51.3%</span>
                                         </div>
                                         <div class="d-flex justify-content-between mt-2">
-                                            <small style="color: #64748b;" th:text="${tipo.ordenes + ' órdenes'}">120 órdenes</small>
-                                            <small style="color: #22c55e;" th:text="${'$' + #numbers.formatDecimal(tipo.promedio, 1, 'COMMA', 2, 'POINT') + ' promedio'}">$189.42 promedio</small>
+                                            <small style="color: var(--color-texto-secundario);" th:text="${tipo.ordenes + ' órdenes'}">120 órdenes</small>
+                                            <small style="color: var(--color-principal); font-weight: 600;" th:text="${'$' + #numbers.formatDecimal(tipo.promedio, 1, 'COMMA', 2, 'POINT') + ' promedio'}">$189.42 promedio</small>
                                         </div>
                                     </div>
                                     <div th:if="${#lists.isEmpty(reporte.ventasPorTipo)}" class="text-center text-muted">
@@ -238,7 +237,7 @@
                         <div class="col-md-6">
                             <div class="card report-card h-100">
                                 <div class="card-header">
-                                    <i class="fas fa-dollar-sign me-2" style="color: #f97316;"></i>Métricas de Ingresos
+                                    <i class="fas fa-dollar-sign me-2 report-accent-icon"></i>Métricas de Ingresos
                                 </div>
                                 <div class="card-body">
                                     <div class="row g-3">
@@ -287,7 +286,7 @@
                         <div class="col-md-6">
                             <div class="card report-card h-100">
                                 <div class="card-header">
-                                    <i class="fas fa-hourglass-half me-2" style="color: #f97316;"></i>Horas de Mayor Venta
+                                    <i class="fas fa-hourglass-half me-2 report-accent-icon"></i>Horas de Mayor Venta
                                 </div>
                                 <div class="card-body">
                                     <div class="ranking-item" th:each="hora, iterStat : ${reporte.ventasPorHora}" th:if="${iterStat.index < 3}">
@@ -311,7 +310,7 @@
                 <div class="tab-pane fade" id="historial" role="tabpanel">
                     <div class="card report-card">
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-list me-2" style="color: #f97316;"></i>Registro de Ventas</span>
+                            <span><i class="fas fa-list me-2 report-accent-icon"></i>Registro de Ventas</span>
                             <div>
                                 <span class="badge bg-primary me-3" th:text="${historial.size() + ' órdenes'}"></span>
                                 <a th:href="@{/api/reportes/pdf/ventas(periodo=${periodoSeleccionado})}" class="btn btn-sm btn-outline-secondary">
@@ -337,7 +336,7 @@
                                             <td th:text="${#temporals.format(venta.fechaHora, 'dd/MM/yyyy HH:mm')}">14/05/2026</td>
                                             <td th:text="${venta.nombreCliente}">Juan Pérez</td>
                                             <td>
-                                                <span class="badge" th:classappend="${venta.tipoServicio == 'Comedor'} ? 'bg-success' : 'bg-primary'" th:text="${venta.tipoServicio}">Comedor</span>
+                                                <span class="badge" th:classappend="${venta.tipoServicio == 'Comedor'} ? 'bg-primary' : 'bg-secondary'" th:text="${venta.tipoServicio}">Comedor</span>
                                             </td>
                                             <td class="text-end fw-bold" th:text="${'$' + #numbers.formatDecimal(venta.total, 1, 'COMMA', 2, 'POINT')}">$450.00</td>
                                         </tr>
@@ -355,10 +354,10 @@
                 <div class="tab-pane fade" id="sueldos" role="tabpanel" th:if="${esAdmin}">
                     <div class="card report-card">
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-users me-2" style="color: #f97316;"></i>Nómina y Empleados</span>
+                            <span><i class="fas fa-users me-2 report-accent-icon"></i>Nómina y Empleados</span>
                             <div>
-                                <span class="badge bg-warning text-dark me-3" th:text="${'Total: $' + #numbers.formatDecimal(nominaTotal, 1, 'COMMA', 2, 'POINT')}"></span>
-                                <button type="button" class="btn btn-sm btn-outline-danger me-2" onclick="enviarEmail('empleados')">
+                                <span class="badge bg-warning me-3" th:text="${'Total: $' + #numbers.formatDecimal(nominaTotal, 1, 'COMMA', 2, 'POINT')}"></span>
+                                <button type="button" class="btn btn-sm btn-outline-primary me-2" onclick="enviarEmail('empleados')">
                                     <i class="fas fa-envelope me-1"></i>Enviar por Gmail
                                 </button>
                                 <a th:href="@{/api/reportes/pdf/empleados}" class="btn btn-sm btn-outline-secondary">
@@ -386,7 +385,7 @@
                                             <td th:text="${emp.puesto}">Cajero</td>
                                             <td class="text-center" th:text="${emp.diasTrabajados}">5</td>
                                             <td class="text-end" th:text="${'$' + #numbers.formatDecimal(emp.pagoDiario, 1, 'COMMA', 2, 'POINT')}">$100</td>
-                                            <td class="text-end fw-bold text-success" th:text="${'$' + #numbers.formatDecimal(emp.salario_calculado != null ? emp.salario_calculado : 0, 1, 'COMMA', 2, 'POINT')}">$500</td>
+                                            <td class="text-end fw-bold text-primary" th:text="${'$' + #numbers.formatDecimal(emp.salario_calculado != null ? emp.salario_calculado : 0, 1, 'COMMA', 2, 'POINT')}">$500</td>
                                         </tr>
                                         <tr th:if="${#lists.isEmpty(empleados)}">
                                             <td colspan="6" class="text-center text-muted py-4">No hay empleados registrados.</td>
@@ -395,7 +394,7 @@
                                     <tfoot class="table-light">
                                         <tr>
                                             <td colspan="5" class="text-end fw-bold">Gasto Total Nómina:</td>
-                                            <td class="text-end fw-bold fs-5 text-success" th:text="${'$' + #numbers.formatDecimal(nominaTotal, 1, 'COMMA', 2, 'POINT')}"></td>
+                                            <td class="text-end fw-bold fs-5 text-primary" th:text="${'$' + #numbers.formatDecimal(nominaTotal, 1, 'COMMA', 2, 'POINT')}"></td>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -407,10 +406,6 @@
             </div>
         </div>
 
-        <!-- Botón volver -->
-        <button class="btn-volver position-fixed" onclick="history.back()">
-            <i class="fas fa-arrow-left"></i>
-        </button>
         <!-- Toast para notificaciones -->
         <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1055;">
             <div id="emailToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
@@ -457,7 +452,10 @@
             const labels = horasData.map(h => h.hora);
             const data = horasData.map(h => h.totalIngresos);
             
-            // Gráfico de horas pico
+            // Gráfico de horas pico con colores globales
+            const styles = getComputedStyle(document.documentElement);
+            const colorPrincipal = styles.getPropertyValue('--color-2').trim() || '#315A8C';
+            const colorAcento = styles.getPropertyValue('--color-3').trim() || '#4A90C2';
             const ctx2 = document.getElementById('horasChart')?.getContext('2d');
             if (ctx2 && labels.length > 0) {
                 new Chart(ctx2, {
@@ -467,7 +465,8 @@
                         datasets: [{
                             label: 'Ventas por hora',
                             data: data,
-                            backgroundColor: '#f97316',
+                            backgroundColor: colorPrincipal,
+                            hoverBackgroundColor: colorAcento,
                             borderRadius: 8
                         }]
                     },

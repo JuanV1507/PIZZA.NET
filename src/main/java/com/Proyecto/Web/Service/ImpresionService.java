@@ -20,17 +20,20 @@ import java.util.Locale;
 @Service
 public class ImpresionService {
 
+    private static final int ANCHO_PAPEL = 32;
+    private static final String SEP_FINO = "--------------------------------\n";
+    private static final String SEP_DOBLE = "================================\n";
+
     // Comandos ESC/POS estándar
     private static final byte[] INIT = {0x1B, 0x40};
     private static final byte[] ALINEAR_IZQUIERDA = {0x1B, 0x61, 0x00};
     private static final byte[] ALINEAR_CENTRO = {0x1B, 0x61, 0x01};
     private static final byte[] NEGRITA_ON = {0x1B, 0x45, 0x01};
     private static final byte[] NEGRITA_OFF = {0x1B, 0x45, 0x00};
-    
+
     private static final byte[] TEXTO_NORMAL = {0x1D, 0x21, 0x00};
     private static final byte[] TEXTO_DOBLE_ALTO = {0x1D, 0x21, 0x01};
-    private static final byte[] TEXTO_DOBLE_ANCHO_ALTO = {0x1D, 0x21, 0x11};
-    
+
     private static final byte[] CORTAR_PAPEL = {0x1D, 0x56, 0x41, 0x00};
 
     public void imprimirTicket(Venta venta, VentaRequestDTO request) {
@@ -42,135 +45,120 @@ public class ImpresionService {
             }
 
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            
-            // Inicializar impresora
             baos.write(INIT);
-            
-            // TITULO
+
+            // =========================================================
+            // 1. ENCABEZADO DEL ESTABLECIMIENTO (limpio y compacto)
+            // =========================================================
             baos.write(ALINEAR_CENTRO);
             baos.write(NEGRITA_ON);
-            baos.write(TEXTO_DOBLE_ANCHO_ALTO);
+            baos.write(TEXTO_DOBLE_ALTO);
             escribir(baos, "PIZZERIA UNICORNIO\n");
-            
-            // SUBTITULO
-            baos.write(TEXTO_DOBLE_ALTO);
-            escribir(baos, "PIZZA NET V.1.0.1\n");
-            
-            // VOLVER A NORMAL
             baos.write(TEXTO_NORMAL);
             baos.write(NEGRITA_OFF);
-            
-            escribir(baos, "--------------------------------\n");
-            escribir(baos, "-Cada pedido es especial!\n");
-            escribir(baos, "Gracias por elegirnos.\n");
-            escribir(baos, "Tel: 988-912-6258\n");
-            escribir(baos, "C.19 x 20 y 22, Col.Centro,\n");
+
+            escribir(baos, "C.19 x 20 y 22, Col. Centro\n");
             escribir(baos, "Acanceh, Yucatan\n");
-            escribir(baos, "Lunes a Domingo: 6:00 PM-12:00PM\n");
-            escribir(baos, "--------------------------------\n");
-            
-            // DATOS DE LA ORDEN
-            baos.write(NEGRITA_ON);
-            escribir(baos, "DATOS DE LA ORDEN\n");
-            baos.write(NEGRITA_OFF);
-            escribir(baos, "--------------------------------\n");
+            escribir(baos, "Tel: 988-912-6258\n");
+            escribir(baos, SEP_FINO);
 
-            SimpleDateFormat sdfHeader = new SimpleDateFormat("dd/M/yyyy, hh:mm:ss a");
+            // =========================================================
+            // 2. DATOS DE LA VENTA (fecha/hora UNA sola vez)
+            // =========================================================
+            baos.write(ALINEAR_IZQUIERDA);
+
+            SimpleDateFormat sdfFecha = new SimpleDateFormat("dd/MM/yyyy hh:mm a", new Locale("es", "MX"));
             String folioStr = venta.getFolioVenta() != null ? venta.getFolioVenta() : "S/F";
-            escribir(baos, "Folio : " + folioStr + "\n");
-            escribir(baos, "Fecha : " + sdfHeader.format(new Date()) + "\n");
-            escribir(baos, "Tipo  : " + (request.getTipoOrden() != null ? request.getTipoOrden().toUpperCase() : "") + "\n");
-            escribir(baos, "\n");
-            
-            // CLIENTE
-            baos.write(NEGRITA_ON);
-            escribir(baos, "CLIENTE\n");
-            baos.write(NEGRITA_OFF);
-            escribir(baos, "--------------------------------\n");
+            String tipoStr = request.getTipoOrden() != null ? request.getTipoOrden().toUpperCase() : "COMEDOR";
 
-            escribir(baos, "Nombre : " + request.getNombre() + "\n");
+            escribir(baos, lineaEtiqueta("Folio", folioStr) + "\n");
+            escribir(baos, lineaEtiqueta("Fecha", sdfFecha.format(new Date())) + "\n");
+            if (venta.getIdCaja() != null) {
+                escribir(baos, lineaEtiqueta("Caja", "#" + venta.getIdCaja()) + "\n");
+            }
+            escribir(baos, lineaEtiqueta("Servicio", tipoStr) + "\n");
+
+            if ("comedor".equalsIgnoreCase(request.getTipoOrden())
+                    && request.getMesa() != null && !request.getMesa().isBlank()) {
+                escribir(baos, lineaEtiqueta("Mesa", request.getMesa().trim()) + "\n");
+            }
+            if (request.getNombre() != null && !request.getNombre().isBlank()) {
+                escribirConAjuste(baos, "Cliente: ", request.getNombre().trim());
+            }
             if ("domicilio".equalsIgnoreCase(request.getTipoOrden())) {
-                escribir(baos, "Tel    : " + request.getTelefono() + "\n");
-                String dir = request.getDireccion();
-                if (dir != null) {
-                    escribir(baos, "Dir    : ");
-                    int cont = 9;
-                    for (char c : dir.toCharArray()) {
-                        escribir(baos, String.valueOf(c));
-                        cont++;
-                        if (cont >= 32) {
-                            escribir(baos, "\n         ");
-                            cont = 9;
-                        }
-                    }
-                    escribir(baos, "\n");
+                if (request.getTelefono() != null && !request.getTelefono().isBlank()) {
+                    escribir(baos, lineaEtiqueta("Tel", request.getTelefono().trim()) + "\n");
                 }
-            } else if ("comedor".equalsIgnoreCase(request.getTipoOrden())) {
-                escribir(baos, "Mesa   : " + request.getMesa() + "\n");
+                if (request.getDireccion() != null && !request.getDireccion().isBlank()) {
+                    escribirConAjuste(baos, "Dir: ", request.getDireccion().trim());
+                }
             }
-            escribir(baos, "\n");
+            if (request.getNota() != null && !request.getNota().isBlank()) {
+                escribirConAjuste(baos, "Nota: ", request.getNota().trim());
+            }
 
-            // PRODUCTOS
+            // =========================================================
+            // 3. PRODUCTOS (Cantidad, Descripción, P. Unitario e Importe)
+            // =========================================================
+            escribir(baos, SEP_FINO);
             baos.write(NEGRITA_ON);
-            escribir(baos, "PRODUCTOS\n");
-            escribir(baos, "--------------------------------\n");
-            // Encabezado de productos al estilo Receiptify pero con las columnas necesarias
-            escribir(baos, "CANT DESCRIPCION         IMPORTE\n");
-            escribir(baos, "--------------------------------\n");
+            escribir(baos, "DESCRIPCION\n");
+            escribir(baos, lineaDosColumnas("  CANT x P.UNIT", "IMPORTE") + "\n");
             baos.write(NEGRITA_OFF);
+            escribir(baos, SEP_FINO);
 
-            for (DetalleVentaRequestDTO item : request.getCarrito()) {
-                double subtotal = item.getCantidad() * item.getPrecio();
-                escribir(baos, formatItemLine(item.getCantidad(), item.getNombre(), subtotal) + "\n");
+            if (request.getCarrito() != null) {
+                for (DetalleVentaRequestDTO item : request.getCarrito()) {
+                    double precioUnit = item.getPrecio();
+                    double importe = item.getCantidad() * precioUnit;
+                    String nombre = item.getNombre() != null ? item.getNombre().trim() : "Producto";
+                    escribirEnvuelto(baos, nombre, 0);
+                    String detalle = String.format(Locale.US, "  %d x $%.2f", item.getCantidad(), precioUnit);
+                    String importeStr = String.format(Locale.US, "$%.2f", importe);
+                    escribir(baos, lineaDosColumnas(detalle, importeStr) + "\n");
+                }
             }
 
-            escribir(baos, "--------------------------------\n");
-            
-            // SUBTOTAL Y DESCUENTO
-            escribir(baos, componerLineaDerecha("Subtotal:", "$" + String.format(Locale.US, "%.2f", request.getTotal())) + "\n");
-            escribir(baos, componerLineaDerecha("Descuento:", "$0.00") + "\n");
-            
-            // TOTAL (RESALTADO)
-            escribir(baos, "================================\n");
+            // =========================================================
+            // 4. TOTAL DESTACADO Y MÉTODO DE PAGO
+            // =========================================================
+            escribir(baos, SEP_DOBLE);
             baos.write(NEGRITA_ON);
             baos.write(TEXTO_DOBLE_ALTO);
-            escribir(baos, componerLineaDerecha("TOTAL:", "$" + String.format(Locale.US, "%.2f", request.getTotal())) + "\n");
+            escribir(baos, lineaDosColumnas("TOTAL:", String.format(Locale.US, "$%.2f", request.getTotal())) + "\n");
             baos.write(TEXTO_NORMAL);
             baos.write(NEGRITA_OFF);
-            escribir(baos, "================================\n");
-            
-            // Pago y Cambio
-            double pago = request.getPago();
-            double cambio = pago - request.getTotal();
-            if (cambio < 0) cambio = 0;
-            
-            escribir(baos, componerLineaDerecha("Pago:", "$" + String.format(Locale.US, "%.2f", pago)) + "\n");
-            baos.write(NEGRITA_ON);
-            escribir(baos, componerLineaDerecha("CAMBIO:", "$" + String.format(Locale.US, "%.2f", cambio)) + "\n");
-            baos.write(NEGRITA_OFF);
-            
-            // DESPEDIDA
-            escribir(baos, "--------------------------------\n");
+            escribir(baos, SEP_DOBLE);
+
+            String metodo = venta.getMetodoPago() != null ? venta.getMetodoPago().name() : "EFECTIVO";
+            escribir(baos, lineaDosColumnas("Metodo de pago:", metodo) + "\n");
+
+            if ("EFECTIVO".equalsIgnoreCase(metodo)) {
+                double pago = request.getPago();
+                double cambio = Math.max(0, pago - request.getTotal());
+                escribir(baos, lineaDosColumnas("Recibido:", String.format(Locale.US, "$%.2f", pago)) + "\n");
+                baos.write(NEGRITA_ON);
+                escribir(baos, lineaDosColumnas("Cambio:", String.format(Locale.US, "$%.2f", cambio)) + "\n");
+                baos.write(NEGRITA_OFF);
+            }
+
+            // =========================================================
+            // 5. DESPEDIDA (sin repetir fecha ni hora)
+            // =========================================================
+            escribir(baos, SEP_FINO);
             baos.write(ALINEAR_CENTRO);
-            escribir(baos, "-Gracias por su preferencia!\n");
-            escribir(baos, "Vuelva pronto :)\n");
-            escribir(baos, "--------------------------------\n");
-            
-            SimpleDateFormat sdfFooter = new SimpleDateFormat("dd MMM yyyy HH:mm:ss", new Locale("es", "MX"));
-            escribir(baos, sdfFooter.format(new Date()) + "\n");
-            
-            // AVANCE DE PAPEL Y CORTE
-            escribir(baos, "\n\n\n\n\n\n\n");
+            escribir(baos, "Gracias por su preferencia\n");
+            escribir(baos, "\n\n\n\n");
             baos.write(CORTAR_PAPEL);
 
             // EJECUTAR IMPRESION
             byte[] bytes = baos.toByteArray();
             DocFlavor flavor = DocFlavor.BYTE_ARRAY.AUTOSENSE;
             Doc doc = new SimpleDoc(bytes, flavor, null);
-            
+
             DocPrintJob job = defaultPrintService.createPrintJob();
             job.print(doc, null);
-            
+
             System.out.println("Ticket ESC/POS impreso correctamente en: " + defaultPrintService.getName());
 
         } catch (Exception e) {
@@ -180,34 +168,40 @@ public class ImpresionService {
     }
 
     private void escribir(ByteArrayOutputStream baos, String texto) throws IOException {
-        baos.write(texto.getBytes("Cp850")); 
+        baos.write(texto.getBytes("Cp850"));
     }
-    
-    // Función que da el diseño Receiptify (una sola línea) a los productos
-    private String formatItemLine(int qty, String name, double amount) {
-        String q = String.format("%02d   ", qty);
-        String a = "$" + String.format(Locale.US, "%.2f", amount);
-        
-        int spaceForName = 32 - q.length() - a.length(); 
-        String n = name;
-        if (n.length() > spaceForName) {
-            n = n.substring(0, spaceForName - 1) + " ";
-        }
-        
-        StringBuilder sb = new StringBuilder();
-        sb.append(q).append(n);
-        int padding = 32 - sb.length() - a.length();
-        for(int i=0; i<padding; i++) sb.append(" ");
-        sb.append(a);
-        return sb.toString();
+
+    private String lineaEtiqueta(String etiqueta, String valor) {
+        String prefix = String.format("%-9s: ", etiqueta);
+        return prefix + valor;
     }
-    
-    private String componerLineaDerecha(String izquierda, String derecha) {
-        int espacios = 32 - izquierda.length() - derecha.length();
+
+    private String lineaDosColumnas(String izquierda, String derecha) {
+        int espacios = ANCHO_PAPEL - izquierda.length() - derecha.length();
         if (espacios < 1) espacios = 1;
-        StringBuilder sb = new StringBuilder(izquierda);
-        for(int i=0; i<espacios; i++) sb.append(" ");
-        sb.append(derecha);
-        return sb.toString();
+        return izquierda + " ".repeat(espacios) + derecha;
+    }
+
+    private void escribirConAjuste(ByteArrayOutputStream baos, String prefijo, String valor) throws IOException {
+        String completo = prefijo + valor;
+        escribirEnvuelto(baos, completo, prefijo.length());
+    }
+
+    private void escribirEnvuelto(ByteArrayOutputStream baos, String texto, int sangriaContinuacion) throws IOException {
+        String restante = texto;
+        boolean primera = true;
+        while (!restante.isEmpty()) {
+            int indent = primera ? 0 : Math.min(sangriaContinuacion, 10);
+            int maxLen = ANCHO_PAPEL - indent;
+            if (restante.length() <= maxLen) {
+                escribir(baos, " ".repeat(indent) + restante + "\n");
+                break;
+            }
+            int corte = restante.lastIndexOf(' ', maxLen);
+            if (corte <= 0) corte = maxLen;
+            escribir(baos, " ".repeat(indent) + restante.substring(0, corte).trim() + "\n");
+            restante = restante.substring(corte).trim();
+            primera = false;
+        }
     }
 }

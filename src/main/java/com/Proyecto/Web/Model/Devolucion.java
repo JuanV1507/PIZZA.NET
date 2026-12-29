@@ -1,5 +1,6 @@
 package com.Proyecto.Web.Model;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -42,6 +43,18 @@ public class Devolucion {
     @Column(name = "folio_venta_referencia")
     private String folioVentaReferencia;
 
+    @Column(name = "id_caja")
+    private Long idCaja;
+
+    @Column(name = "monto_devuelto", precision = 12, scale = 2)
+    private BigDecimal montoDevuelto;
+
+    @Column(name = "tipo_devolucion", length = 20)
+    private String tipoDevolucion;
+
+    @Column(name = "metodo_pago_original", length = 20)
+    private String metodoPagoOriginal;
+
     @OneToMany(mappedBy = "devolucion", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DetalleDevolucion> detalles;
 
@@ -63,6 +76,14 @@ public class Devolucion {
     public void setTipoServicio(String tipoServicio) { this.tipoServicio = tipoServicio; }
     public String getFolioVentaReferencia() { return folioVentaReferencia; }
     public void setFolioVentaReferencia(String folioVentaReferencia) { this.folioVentaReferencia = folioVentaReferencia; }
+    public Long getIdCaja() { return idCaja; }
+    public void setIdCaja(Long idCaja) { this.idCaja = idCaja; }
+    public BigDecimal getMontoDevuelto() { return montoDevuelto; }
+    public void setMontoDevuelto(BigDecimal montoDevuelto) { this.montoDevuelto = montoDevuelto; }
+    public String getTipoDevolucion() { return tipoDevolucion; }
+    public void setTipoDevolucion(String tipoDevolucion) { this.tipoDevolucion = tipoDevolucion; }
+    public String getMetodoPagoOriginal() { return metodoPagoOriginal; }
+    public void setMetodoPagoOriginal(String metodoPagoOriginal) { this.metodoPagoOriginal = metodoPagoOriginal; }
     public List<DetalleDevolucion> getDetalles() { return detalles; }
     public void setDetalles(List<DetalleDevolucion> detalles) {
         this.detalles = detalles;

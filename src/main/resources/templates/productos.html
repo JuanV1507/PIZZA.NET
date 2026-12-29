@@ -64,6 +64,11 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a th:href="@{/cajas}" class="nav-link text-white-50 hover-bg-secondary">
+                        <i class="fas fa-cash-register me-3"></i> Caja / Turnos
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a th:href="@{/reportes}" class="nav-link text-white-50 hover-bg-secondary">
                         <i class="fas fa-chart-line me-3"></i> Reportes
                     </a>
@@ -87,20 +92,14 @@
         </nav>
 
         <div class="extra-links position-absolute bottom-0 w-100 p-4 border-top border-secondary">
-            <a href="#" class="d-block text-white-50 text-decoration-none mb-3">
-                <i class="fas fa-lock me-2"></i>Cerrar Ventas
+            <a th:href="@{/cajas}" class="d-block text-white-50 text-decoration-none mb-3">
+                <i class="fas fa-lock me-2"></i>Cerrar Ventas / Caja
             </a>
             <a href="#" class="d-block text-white-50 text-decoration-none">
                 <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
             </a>
         </div>
     </aside>
-
-    <!-- Botón REGRESAR (solo móvil) -->
-    <button class="btn-volver btn btn-light rounded-circle shadow-sm position-fixed" 
-            onclick="history.back()" style="bottom: 20px; right: 20px; z-index: 1000;">
-        <i class="fas fa-arrow-left"></i>
-    </button>
 
     <main class="main-content-wrapper p-4">
         <div class="productos-page">
@@ -123,7 +122,7 @@
                 <!-- ================= FORMULARIO A LA IZQUIERDA ================= -->
                 <div class="form-section" th:if="${esAdmin}">
                     <div class="card form-card shadow-sm border-0">
-                        <h2 class="text-success border-bottom pb-2">
+                        <h2 class="text-primary border-bottom pb-2">
                             <i class="fas fa-plus-circle me-2"></i>Nuevo producto
                         </h2>
 

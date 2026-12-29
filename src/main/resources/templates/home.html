@@ -49,6 +49,11 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a th:href="@{/cajas}" class="nav-link text-white-50 hover-bg-secondary">
+                        <i class="fas fa-cash-register me-3"></i> Caja / Turnos
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a th:href="@{/reportes}" class="nav-link text-white-50 hover-bg-secondary">
                         <i class="fas fa-chart-line me-3"></i> Reportes
                     </a>
@@ -72,8 +77,8 @@
                 </nav>
                 
                 <div class="extra-links position-absolute bottom-0 w-100 p-4 border-top border-secondary">
-                    <a href="#" class="d-block text-white-50 text-decoration-none mb-3">
-                        <i class="fas fa-lock me-2"></i>Cerrar Ventas
+                    <a th:href="@{/cajas}" class="d-block text-white-50 text-decoration-none mb-3">
+                        <i class="fas fa-lock me-2"></i>Cerrar Ventas / Caja
                     </a>
                     <form th:action="@{/logout}" method="post">
                         <button type="submit" class="d-block text-white-50 text-decoration-none border-0 bg-transparent">
@@ -82,12 +87,6 @@
                     </form>
                 </div>
                 </aside>
-                
-                <!-- Botón REGRESAR (móvil) -->
-                <button type="button" class="btn-volver btn btn-light rounded-circle shadow-sm position-fixed" onclick="history.back()"
-                    style="bottom: 20px; right: 20px; z-index: 1000; display: none;">
-                    <i class="fas fa-arrow-left"></i>
-                </button>
                 
                 <!-- CONTENIDO PRINCIPAL -->
                 <main class="main-content-wrapper p-4">
@@ -110,8 +109,8 @@
                                 <div class="card border-0 shadow-sm h-100">
                                     <div class="card-body">
                                         <div class="d-flex align-items-center">
-                                            <div class="flex-shrink-0 bg-primary bg-opacity-10 p-3 rounded-circle">
-                                                <i class="fas fa-dollar-sign fa-2x text-primary"></i>
+                                            <div class="flex-shrink-0 kpi-icon-box p-3 rounded-circle">
+                                                <i class="fas fa-dollar-sign fa-2x"></i>
                                             </div>
                                             <div class="flex-grow-1 ms-3">
                                                 <h6 class="text-muted mb-1">Ventas del Día</h6>
@@ -127,8 +126,8 @@
                                 <div class="card border-0 shadow-sm h-100">
                                     <div class="card-body">
                                         <div class="d-flex align-items-center">
-                                            <div class="flex-shrink-0 bg-success bg-opacity-10 p-3 rounded-circle">
-                                                <i class="fas fa-shopping-cart fa-2x text-success"></i>
+                                            <div class="flex-shrink-0 kpi-icon-box alt p-3 rounded-circle">
+                                                <i class="fas fa-shopping-cart fa-2x"></i>
                                             </div>
                                             <div class="flex-grow-1 ms-3">
                                                 <h6 class="text-muted mb-1">Órdenes Hoy</h6>
@@ -144,8 +143,8 @@
                                 <div class="card border-0 shadow-sm h-100">
                                     <div class="card-body">
                                         <div class="d-flex align-items-center">
-                                            <div class="flex-shrink-0 bg-warning bg-opacity-10 p-3 rounded-circle">
-                                                <i class="fas fa-users fa-2x text-warning"></i>
+                                            <div class="flex-shrink-0 kpi-icon-box p-3 rounded-circle">
+                                                <i class="fas fa-users fa-2x"></i>
                                             </div>
                                             <div class="flex-grow-1 ms-3">
                                                 <h6 class="text-muted mb-1">Empleados Activos</h6>
@@ -161,8 +160,8 @@
                                 <div class="card border-0 shadow-sm h-100">
                                     <div class="card-body">
                                         <div class="d-flex align-items-center">
-                                            <div class="flex-shrink-0 bg-danger bg-opacity-10 p-3 rounded-circle">
-                                                <i class="fas fa-pizza-slice fa-2x text-danger"></i>
+                                            <div class="flex-shrink-0 kpi-icon-box alt p-3 rounded-circle">
+                                                <i class="fas fa-pizza-slice fa-2x"></i>
                                             </div>
                                             <div class="flex-grow-1 ms-3">
                                                 <h6 class="text-muted mb-1">Productos</h6>
@@ -253,21 +252,19 @@
                                             <p class="text-muted">Gráfico de ventas - Últimos 7 días</p>
                                             <!-- Aquí iría un gráfico real con Chart.js o similar -->
                                             <div class="d-flex justify-content-between align-items-end mt-3" style="height: 150px;">
-                                                <div style="width: 12%; height: 60px; background: #4A90E2; border-radius: 8px 8px 0 0;">
+                                                <div class="chart-bar" style="height: 60px;">
                                                 </div>
-                                                <div style="width: 12%; height: 90px; background: #4A90E2; border-radius: 8px 8px 0 0;">
+                                                <div class="chart-bar" style="height: 90px;">
                                                 </div>
-                                                <div style="width: 12%; height: 75px; background: #4A90E2; border-radius: 8px 8px 0 0;">
+                                                <div class="chart-bar" style="height: 75px;">
                                                 </div>
-                                                <div
-                                                    style="width: 12%; height: 110px; background: #4A90E2; border-radius: 8px 8px 0 0;">
+                                                <div class="chart-bar" style="height: 110px;">
                                                 </div>
-                                                <div style="width: 12%; height: 85px; background: #4A90E2; border-radius: 8px 8px 0 0;">
+                                                <div class="chart-bar" style="height: 85px;">
                                                 </div>
-                                                <div
-                                                    style="width: 12%; height: 130px; background: #4A90E2; border-radius: 8px 8px 0 0;">
+                                                <div class="chart-bar" style="height: 130px;">
                                                 </div>
-                                                <div style="width: 12%; height: 95px; background: #4A90E2; border-radius: 8px 8px 0 0;">
+                                                <div class="chart-bar" style="height: 95px;">
                                                 </div>
                                             </div>
                                             <div class="d-flex justify-content-between mt-2">
@@ -320,7 +317,7 @@
                             </h5>
                         </div>
                         <div class="card-body">
-                            <div th:each="paquete : ${paquetes}" class="bg-warning bg-opacity-10 p-3 rounded mb-3">
+                            <div th:each="paquete : ${paquetes}" class="promo-card p-3 rounded mb-3">
             <h6 class="fw-bold mb-2">
                 <span th:text="${paquete.nombre}">Paquete</span>
             </h6>
@@ -343,7 +340,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             const hamburger = document.querySelector('.hamburger');
             const sidebar = document.querySelector('.sidebar');
-            const btnVolver = document.querySelector('.btn-volver');
             
             // Toggle sidebar
             hamburger.addEventListener('click', () => {
@@ -358,11 +354,6 @@
                     }
                 }
             });
-
-            // Mostrar botón volver solo si hay historial
-            if (window.history.length > 1) {
-                btnVolver.style.display = 'flex';
-            }
 
             // Gráfico dinámico CSS
             const ventasSemanaData = /*[[${ventasSemanaData}]]*/ [1,2,3,4,5,6,7];

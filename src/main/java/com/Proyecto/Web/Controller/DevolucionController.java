@@ -1,5 +1,6 @@
 package com.Proyecto.Web.Controller;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -69,6 +70,7 @@ public class DevolucionController {
             response.put("fecha", venta.getFecha() != null ? venta.getFecha().format(formatter) : "");
             response.put("tipoServicio", venta.getTipo_servicio() != null ? venta.getTipo_servicio().name() : "COMEDOR");
             response.put("estado", venta.getEstado() != null ? venta.getEstado().name() : "ACTIVA");
+            response.put("metodoPago", venta.getMetodoPago() != null ? venta.getMetodoPago().name() : "EFECTIVO");
 
             return ResponseEntity.ok(response);
         } catch (Exception e) {
@@ -85,6 +87,8 @@ public class DevolucionController {
     public String guardar(
             @ModelAttribute Devolucion devolucion,
             @RequestParam(value = "folioVenta", required = false) String folioVenta,
+            @RequestParam(value = "tipoDevolucion", required = false, defaultValue = "total") String tipoDevolucion,
+            @RequestParam(value = "montoParcial", required = false) BigDecimal montoParcial,
             RedirectAttributes redirectAttrs) {
 
         try {
@@ -99,9 +103,18 @@ public class DevolucionController {
                 return "redirect:/devoluciones";
             }
 
-            devolucionService.procesarDevolucion(devolucion, folioVenta.trim().toUpperCase());
+            Devolucion procesada = devolucionService.procesarDevolucion(
+                    devolucion,
+                    folioVenta.trim().toUpperCase(),
+                    tipoDevolucion,
+                    montoParcial);
 
-            redirectAttrs.addFlashAttribute("mensaje", "Devolución registrada y venta " + folioVenta.toUpperCase() + " cancelada exitosamente.");
+            String detalleCaja = "EFECTIVO".equalsIgnoreCase(procesada.getMetodoPagoOriginal())
+                    ? " Se registró salida de efectivo en caja por $" + procesada.getMontoDevuelto() + "."
+                    : " Reembolso registrado en método " + procesada.getMetodoPagoOriginal() + " (no afecta efectivo físico).";
+
+            redirectAttrs.addFlashAttribute("mensaje",
+                    "Devolución registrada y venta " + folioVenta.toUpperCase() + " cancelada exitosamente." + detalleCaja);
             redirectAttrs.addFlashAttribute("tipoMensaje", "success");
         } catch (IllegalStateException e) {
             redirectAttrs.addFlashAttribute("mensaje", e.getMessage());

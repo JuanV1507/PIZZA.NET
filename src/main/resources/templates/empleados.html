@@ -52,6 +52,11 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a th:href="@{/cajas}" class="nav-link text-white-50 hover-bg-secondary">
+                        <i class="fas fa-cash-register me-3"></i> Caja / Turnos
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a th:href="@{/reportes}" class="nav-link text-white-50 hover-bg-secondary">
                         <i class="fas fa-chart-line me-3"></i> Reportes
                     </a>
@@ -67,7 +72,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a th:href="@{/Devoluciones}" class="nav-link text-white-50 hover-bg-secondary">
+                    <a th:href="@{/devoluciones}" class="nav-link text-white-50 hover-bg-secondary">
                         <i class="fas fa-exchange-alt me-3"></i> Devoluciones
                     </a>
                 </li>
@@ -75,20 +80,14 @@
         </nav>
 
         <div class="extra-links position-absolute bottom-0 w-100 p-4 border-top border-secondary">
-            <a href="#" class="d-block text-white-50 text-decoration-none mb-3">
-                <i class="fas fa-lock me-2"></i>Cerrar Ventas
+            <a th:href="@{/cajas}" class="d-block text-white-50 text-decoration-none mb-3">
+                <i class="fas fa-lock me-2"></i>Cerrar Ventas / Caja
             </a>
             <a href="#" class="d-block text-white-50 text-decoration-none">
                 <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
             </a>
         </div>
     </aside>
-
-    <!-- Botón REGRESAR (móvil) -->
-    <button type="button" class="btn-volver btn btn-light rounded-circle shadow-sm position-fixed"
-        onclick="history.back()" style="bottom: 20px; right: 20px; z-index: 1000;">
-        <i class="fas fa-arrow-left"></i>
-    </button>
 
     <main class="main-content-wrapper p-4">
         <div class="container-fluid px-0">
@@ -111,7 +110,7 @@
                 <div class="col-lg-4">
                     <div class="card shadow-sm border-0">
                         <div class="card-header bg-white py-3">
-                            <h5 class="card-title mb-0 text-success">
+                            <h5 class="card-title mb-0 text-primary">
                                 <i class="fas fa-user-plus me-2"></i>Registrar Empleado
                             </h5>
                         </div>
@@ -233,7 +232,7 @@
                                                 $150.00</td>
                                                 <td class="fw-bold text-center" th:text="${empleado.diasTrabajados}">5
                                                 </td>
-                                                <td class="fw-bold text-success"
+                                                <td class="fw-bold text-primary"
                                                     th:text="'$' + ${#numbers.formatDecimal(empleado.salario_calculado, 1, 'COMMA', 2, 'POINT')}">
                                                     $750.00</td>
                                                 <td>
@@ -262,7 +261,7 @@
                             <div class="d-flex justify-content-end mt-4 pt-3 border-top">
                                 <div class="bg-light p-3 rounded">
                                     <span class="fw-bold me-3">Total en sueldos:</span>
-                                    <span class="h5 mb-0 text-danger fw-bold">
+                                    <span class="h5 mb-0 text-primary fw-bold">
                                         <i class="fas fa-dollar-sign me-1"></i>
                                         <span
                                             th:text="${#numbers.formatDecimal(totalSalarios, 1, 'COMMA', 2, 'POINT')}">0.00</span>

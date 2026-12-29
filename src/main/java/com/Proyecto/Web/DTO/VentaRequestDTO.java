@@ -10,6 +10,7 @@ public class VentaRequestDTO {
     private String referencias;
     private String nota;
     private String tipoOrden; // "comedor", "esperando", "domicilio"
+    private String metodoPago; // "EFECTIVO", "TARJETA", "TRANSFERENCIA"
     private double total;
     private double pago;
     private List<DetalleVentaRequestDTO> carrito;
@@ -34,6 +35,9 @@ public class VentaRequestDTO {
     
     public String getTipoOrden() { return tipoOrden; }
     public void setTipoOrden(String tipoOrden) { this.tipoOrden = tipoOrden; }
+
+    public String getMetodoPago() { return metodoPago; }
+    public void setMetodoPago(String metodoPago) { this.metodoPago = metodoPago; }
     
     public double getTotal() { return total; }
     public void setTotal(double total) { this.total = total; }

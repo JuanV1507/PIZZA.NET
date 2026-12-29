@@ -107,7 +107,7 @@ function actualizarCarrito() {
                     <span class="badge bg-secondary ms-1">x${item.cantidad}</span>
                 </div>
                 <div class="d-flex align-items-center gap-1">
-                    <button class="btn btn-sm btn-warning py-0 px-2" onclick="cambiarCantidadCarrito('${item.id}', -1)" style="min-width: 28px;">
+                    <button class="btn btn-sm btn-secondary py-0 px-2" onclick="cambiarCantidadCarrito('${item.id}', -1)" style="min-width: 28px;">
                         <i class="fas fa-minus"></i>
                     </button>
                     <span class="small fw-bold text-primary" style="min-width: 50px; text-align: center;">$${subtotal.toFixed(2)}</span>
@@ -218,7 +218,7 @@ async function confirmarVenta() {
                 icon: 'warning',
                 title: 'Carrito vacío',
                 text: 'Agregue productos al carrito antes de confirmar',
-                confirmButtonColor: '#f37a18'
+                confirmButtonColor: '#25A56A'
             });
         } else {
             alert('Carrito vacío');
@@ -243,42 +243,76 @@ async function confirmarVenta() {
 
     // Llenar Modal
     const ahora = new Date();
-    document.getElementById('ticket-fecha').textContent = ahora.toLocaleDateString();
-    document.getElementById('ticket-hora').textContent = ahora.toLocaleTimeString();
+    document.getElementById('ticket-fecha').textContent = ahora.toLocaleDateString('es-MX');
+    document.getElementById('ticket-hora').textContent = ahora.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
     document.getElementById('ticket-folio').textContent = folioAsignado; 
     document.getElementById('ticket-cliente').textContent = nombre;
     document.getElementById('ticket-tipo').textContent = tipoOrden.toUpperCase();
 
+    const dirContainer = document.getElementById('ticket-direccion-container');
     if (tipoOrden === 'domicilio') {
-        document.getElementById('ticket-direccion-container').style.display = 'block';
+        dirContainer.style.setProperty('display', 'flex', 'important');
         document.getElementById('ticket-direccion').textContent = direccion;
     } else {
-        document.getElementById('ticket-direccion-container').style.display = 'none';
+        dirContainer.style.setProperty('display', 'none', 'important');
     }
 
+    const mesaContainer = document.getElementById('ticket-mesa-container');
     if (tipoOrden === 'comedor') {
-        document.getElementById('ticket-mesa-container').style.display = 'block';
+        mesaContainer.style.setProperty('display', 'flex', 'important');
         document.getElementById('ticket-mesa').textContent = mesa;
     } else {
-        document.getElementById('ticket-mesa-container').style.display = 'none';
+        mesaContainer.style.setProperty('display', 'none', 'important');
     }
 
     let listHtml = '';
     carrito.forEach(item => {
-        listHtml += `<li class="d-flex justify-content-between"><span>${item.cantidad}x ${item.nombre}</span><span>$${(item.precio * item.cantidad).toFixed(2)}</span></li>`;
+        const importe = (item.precio * item.cantidad).toFixed(2);
+        listHtml += `
+            <li class="mb-1" style="font-size: 0.78rem;">
+                <div class="fw-semibold">${item.nombre}</div>
+                <div class="d-flex justify-content-between" style="color: #444;">
+                    <span>&nbsp;&nbsp;${item.cantidad} x $${item.precio.toFixed(2)}</span>
+                    <span class="fw-bold" style="color: #111;">$${importe}</span>
+                </div>
+            </li>`;
     });
     document.getElementById('ticket-productos').innerHTML = listHtml;
     
     document.getElementById('ticket-total').textContent = "$" + total.toFixed(2);
     document.getElementById('ticket-total').dataset.val = total;
 
-    // Resetear caja de pago
-    document.getElementById('pago-input').value = '';
+    // Resetear método de pago y caja de pago
+    const radioEfectivo = document.getElementById('pago-efectivo');
+    if (radioEfectivo) radioEfectivo.checked = true;
+    const metodoLabel = document.getElementById('ticket-metodo-pago');
+    if (metodoLabel) metodoLabel.textContent = 'EFECTIVO';
+    const pagoInput = document.getElementById('pago-input');
+    pagoInput.readOnly = false;
+    pagoInput.value = '';
     document.getElementById('cambio-display').textContent = '$0.00';
+    document.getElementById('cambio-display').className = 'fw-bold text-primary';
 
     // Abrir Modal
     const modal = new bootstrap.Modal(document.getElementById('ticketModal'));
     modal.show();
+}
+
+function cambiarMetodoPago() {
+    const metodo = document.querySelector('input[name="metodo-pago"]:checked')?.value || 'EFECTIVO';
+    const total = parseFloat(document.getElementById('ticket-total').dataset.val || '0');
+    const pagoInput = document.getElementById('pago-input');
+    const metodoLabel = document.getElementById('ticket-metodo-pago');
+    if (metodoLabel) metodoLabel.textContent = metodo;
+
+    if (metodo === 'EFECTIVO') {
+        pagoInput.readOnly = false;
+        pagoInput.value = '';
+    } else {
+        pagoInput.readOnly = true;
+        pagoInput.value = total.toFixed(2);
+    }
+    calcularCambio();
 }
 
 function calcularCambio() {
@@ -315,6 +349,8 @@ async function procesarPagoYGuardar() {
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando...';
 
+    const metodoPago = document.querySelector('input[name="metodo-pago"]:checked')?.value || 'EFECTIVO';
+
     const payload = {
         nombre: document.getElementById('nombre-cliente').value,
         telefono: document.getElementById('telefono-cliente').value,
@@ -323,6 +359,7 @@ async function procesarPagoYGuardar() {
         referencias: document.getElementById('referencias').value,
         nota: document.getElementById('nota-cliente').value,
         tipoOrden: document.querySelector('input[name="tipo-orden"]:checked').value,
+        metodoPago: metodoPago,
         total: total,
         pago: pago,
         carrito: carrito
